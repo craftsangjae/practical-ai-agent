@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: langgraph-checkpoint-postgres
+    environment:
+      POSTGRES_USER: testuser
+      POSTGRES_PASSWORD: testpass
+      POSTGRES_DB: checkpoints
+    ports:
+      - "5432:5432"
+    volumes:
+      # 데이터 영속성을 위한 볼륨 마운트
+      - ./db/data:/var/lib/postgresql/data
+      # 초기화 SQL 스크립트 마운트 (자동 실행됨)
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U testuser -d checkpoints"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
